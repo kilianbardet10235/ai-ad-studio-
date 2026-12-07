@@ -236,7 +236,7 @@ def find_rush(d, name):
 # ---------------------------------------------------------------- main
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("mode", choices=["animatic", "final", "overlay"])
+    ap.add_argument("mode", choices=["animatic", "final", "overlay", "photos"])
     ap.add_argument("--rushes")
     ap.add_argument("--scale", type=float, default=1.0)
     ap.add_argument("--out")
@@ -248,6 +248,7 @@ def main():
     suffix = "4K" if a.scale == 1 else f"{W}x{H}"
     out = a.out or os.path.join(HERE, "output", {"animatic": f"animatique_rs3_{suffix}.mp4",
                                                   "final": f"pub_audi_rs3_{suffix}.mp4",
+                                                  "photos": f"pub_audi_rs3_photos_{suffix}.mp4",
                                                   "overlay": f"habillage_typo_{suffix}.mov"}[a.mode])
     if a.mode != "overlay" and not os.path.exists(a.audio):
         subprocess.check_call([sys.executable, os.path.join(HERE, "music.py"), a.audio])
@@ -276,6 +277,10 @@ def main():
            "-r", str(FPS), "-i", "-"] + enc + [out]
     ff = subprocess.Popen(cmd, stdin=subprocess.PIPE)
     label = a.mode == "animatic" and not a.no_labels
+    photo_edit = None
+    if a.mode == "photos":
+        from photos import PhotoEdit
+        photo_edit = PhotoEdit(W, H)
 
     def bg(i, t):
         if i in rushes:
@@ -288,6 +293,8 @@ def main():
         t = n / FPS
         if a.mode == "overlay":
             frame = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        elif photo_edit:
+            frame = photo_edit.frame(t).convert("RGBA")
         else:
             cur = [i for i, (_, s0, s1) in enumerate(SCENES) if s0 - XF <= t < s1 + XF]
             base = bg(cur[0], t)

@@ -115,12 +115,22 @@ python3 music.py output/musique_rs3.wav      # (automatique sinon)
 python3 render.py animatic                   # animatique 4K de référence
 python3 render.py final --rushes rushes      # PUBLICITÉ FINALE 4K
 python3 render.py final --rushes rushes --scale 0.5   # aperçu rapide 1080p
+python3 render.py photos                     # PUB À PARTIR DE VOS PHOTOS (dossier photos/)
 python3 render.py overlay --scale 0.5        # habillage typo transparent (.mov) pour Premiere / DaVinci / CapCut
 ```
 
 Les textes et le minutage se modifient dans `timeline.py`.
 
-## 6. Mentions légales
+## 6. Mode photos (`photos.py`)
+
+Anime 6 photos du véhicule placées dans `photos/` (non versionnées, car le dépôt est public) :
+`face_avant.jpg`, `trois_quarts_proche.jpg`, `trois_quarts_large.jpg`, `poste_conduite.jpg`,
+`interieur_porte_ouverte.jpg`, `interieur_ambiance.jpg`.
+Effets : allumage des feux par seuil de luminance (scène 1), travellings et zooms lents, reflets studio,
+éclats anamorphiques sur les phares, traînées de vitesse et tremblé caméra (scène 3), flashs calés sur la musique.
+Le découpage plan par plan (recadrage, zoom, effets) se règle dans la liste `SHOTS`.
+
+## 7. Mentions légales
 
 Audi, RS3 et les anneaux sont des marques d'AUDI AG. Leur emploi ici se limite à désigner le véhicule proposé à la location.
 N'utilisez pas le logo officiel en signature, ni de formulation qui laisserait croire à une campagne officielle Audi.
