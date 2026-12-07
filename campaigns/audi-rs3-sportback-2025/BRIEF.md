@@ -1,6 +1,6 @@
 # Audi RS3 Sportback 2025 blanche : publicité location
 
-**Format :** vertical 9:16 · 2160 × 3840 (4K) · 30 i/s · **27 s**
+**Format :** vertical 9:16 · 2160 × 3840 (4K) · 30 i/s · **30 s**
 **Ton :** luxe, sportif, nocturne, cinématographique
 **Usage :** campagne de location (Reels, TikTok, Shorts, Stories)
 

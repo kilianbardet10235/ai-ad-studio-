@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Musique instrumentale originale (synthèse procédurale) — 27 s, 120 BPM, La mineur.
-Calée sur le montage : impacts aux changements de scène (6 s, 13 s, 20 s) et sur le carton final (22 s).
+"""Musique instrumentale originale (synthèse procédurale) — 30 s, 120 BPM, La mineur.
+Calée sur le montage : impacts aux changements de scène (6 s, 13 s), sur chaque carton noir (20-24 s) et sur la réapparition de la voiture (24,3 s).
 Usage : python3 music.py sortie.wav
 """
 import sys, wave
@@ -8,7 +8,7 @@ import numpy as np
 from scipy import signal
 
 SR = 48000
-DUR = 27.0
+DUR = 30.0
 N = int(SR * DUR)
 BEAT = 0.5
 rng = np.random.default_rng(3)
@@ -116,16 +116,25 @@ add(whoosh(2.0), 18.0, 0.4, rev=0.4)
 riser_n = int(2 * SR); tr = np.arange(riser_n) / SR
 add(np.sin(2 * np.pi * np.cumsum(hz(57) * 2 ** (tr * 1.0)) / SR) * (tr / 2) ** 2, 18.0, 0.15, rev=0.6)
 
-# --- Scène 4 : révélation — impact, accord large, impact final sur le logo
-add(impact(1.4), 20.0, 0.85, rev=0.7)
-for b in range(4): add(kick(0.8, 0.3), 20 + b * BEAT, 0.4)
-pad_n = int(7 * SR)
-chord = sum(saw(hz(m), pad_n, (0, -0.13, 0.13)) for m in (41, 53, 57, 60, 64, 72)) / 6  # Fmaj7 -> lumineux
+# --- Scène 4a : cartons noirs — sobre : un coup grave + une note par carton, nappe sourde
+drone_n = int(4.6 * SR)
+dr = sum(saw(hz(m), drone_n) for m in (33, 40)) / 2
+dr = lp(dr, 380) * np.clip(np.arange(drone_n) / (0.3 * SR), 0, 1) * np.clip((drone_n - np.arange(drone_n)) / (0.6 * SR), 0, 1)
+add(dr, 20.0, 0.28, rev=0.3)
+for tc, note in ((20.15, 81), (21.55, 84), (22.95, 88)):
+    add(kick(0.9, 0.5), tc, 0.55, rev=0.25)
+    n = int(2.5 * SR)
+    add(np.sin(2 * np.pi * hz(note) * np.arange(n) / SR) * env_ad(n, 0.005, 0.8), tc, 0.16, pan=0.15, rev=0.9)
+add(whoosh(0.9), 23.4, 0.22, rev=0.4)
+
+# --- Scène 4b : la voiture réapparaît — impact, accord ample, fin en douceur
+add(impact(1.4), 24.3, 0.75, rev=0.7)
+pad_n = int(5.7 * SR)
+chord = sum(saw(hz(m), pad_n, (0, -0.13, 0.13)) for m in (41, 53, 57, 60, 64, 72)) / 6
 fade = np.clip(np.arange(pad_n) / (0.8 * SR), 0, 1) * np.clip((pad_n - np.arange(pad_n)) / (2.2 * SR), 0, 1)
-add(sweep_lp(chord, 2500, 900) * fade, 20.0, 0.24, rev=0.6)
-add(impact(1.6), 22.0, 0.75, rev=0.8)
-add(np.sin(2 * np.pi * hz(81) * np.arange(int(4 * SR)) / SR) * env_ad(int(4 * SR), 0.01, 1.4), 22.0, 0.18, pan=-0.2, rev=0.9)
-add(np.sin(2 * np.pi * hz(88) * np.arange(int(4 * SR)) / SR) * env_ad(int(4 * SR), 0.01, 1.4), 24.0, 0.12, pan=0.2, rev=0.9)
+add(sweep_lp(chord, 2500, 900) * fade, 24.3, 0.24, rev=0.6)
+add(np.sin(2 * np.pi * hz(81) * np.arange(int(4 * SR)) / SR) * env_ad(int(4 * SR), 0.01, 1.4), 25.2, 0.16, pan=-0.2, rev=0.9)
+add(np.sin(2 * np.pi * hz(88) * np.arange(int(3.5 * SR)) / SR) * env_ad(int(3.5 * SR), 0.01, 1.2), 27.0, 0.11, pan=0.2, rev=0.9)
 
 # --- réverbération (convolution IR synthétique), mastering
 ir_n = int(2.8 * SR); ti = np.arange(ir_n) / SR
@@ -135,7 +144,7 @@ wet = hp(REV, 200)
 L += signal.fftconvolve(wet, irL)[:N] * 0.06; R += signal.fftconvolve(wet, irR)[:N] * 0.06
 mix = np.stack([L, R], 1)
 mix *= np.clip((DUR - t_all) / 0.8, 0, 1)[:, None]  # fin en douceur
-mix = np.tanh(mix / np.max(np.abs(mix)) * 1.6) / np.tanh(1.6) * 0.89  # saturation douce, crête -1 dBFS
+mix = np.tanh(mix / np.max(np.abs(mix)) * 1.6) / np.tanh(1.6) * 0.71  # saturation douce, crête -1 dBFS
 out = sys.argv[1] if len(sys.argv) > 1 else "musique_rs3.wav"
 with wave.open(out, "wb") as w:
     w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR)

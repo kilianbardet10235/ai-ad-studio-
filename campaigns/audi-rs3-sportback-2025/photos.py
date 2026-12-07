@@ -28,12 +28,13 @@ SHOTS = [
     #   éclairage d'ambiance qui pulse sur le tempo
     dict(img="interieur_ambiance.jpg", t0=16.5, t1=20.0, mode="cam", trans="whip",
          cam=((0.30, 0.45, 1.25), (0.62, 0.62, 1.10)), fx=["pulse", "shake"], out="black"),
-    # SCÈNE 4 — LA RÉVÉLATION : noir, impact, la voiture frappe l'écran puis se pose
-    dict(img="trois_quarts_large.jpg", t0=20.0, t1=27.0, mode="contain", trans="flash", slam=0.7,
-         z0=1.55, z1=1.10, zend=1.04, px=0.02, fx=["flare", "zoomblur"], flare=(0.40, 0.655)),
+    # SCÈNE 4 — cartons noirs (caractéristiques), puis la voiture réapparaît en fondu, sans effet
+    dict(img=None, t0=20.0, t1=24.3, mode="black"),
+    dict(img="trois_quarts_large.jpg", t0=24.3, t1=30.0, mode="contain", trans="fade",
+         z0=1.20, z1=1.12, px=0.015),
 ]
 WHIP = 0.24
-HITS = [6.0, 13.0, 20.0, 22.0]
+HITS = [6.0, 13.0]
 
 def ease(x): x = min(max(x, 0.0), 1.0); return x * x * (3 - 2 * x)
 def ease_out(x): x = min(max(x, 0.0), 1.0); return 1 - (1 - x) ** 4
@@ -74,6 +75,7 @@ def screen(im, add):
 class Shot:
     def __init__(self, s, W, H):
         self.s, self.W, self.H = s, W, H
+        if s["mode"] == "black": return
         src = grade(Image.open(P(s["img"])).convert("RGB"))
         self.src = src
         sw, sh = src.size
@@ -111,6 +113,7 @@ class Shot:
 
     def render(self, t):
         s, W, H = self.s, self.W, self.H
+        if s["mode"] == "black": return Image.new("RGB", (W, H))
         fx = s.get("fx", [])
         slam_k, ue = self._zoom_at(t)
         if s["mode"] == "cam":
@@ -213,6 +216,9 @@ class PhotoEdit:
         if cur.s.get("out") == "black":  # plongée au noir avant la révélation
             k = ease((t - (cur.s["t1"] - 0.35)) / 0.3)
             if k > 0: im = Image.blend(im, Image.new("RGB", im.size), k)
+        if cur.s.get("trans") == "fade":  # réapparition douce depuis le noir
+            k = ease((t - cur.s["t0"]) / 1.2)
+            if k < 1: im = Image.blend(Image.new("RGB", im.size), im, k)
         flash = sum(math.exp(-(t - h) / 0.10) for h in HITS if 0 <= t - h < 0.5)
         if flash > 0.01:
             im = Image.blend(im, Image.new("RGB", im.size, (255, 255, 255)), min(0.55, 0.55 * flash))

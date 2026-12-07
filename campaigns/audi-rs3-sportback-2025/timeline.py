@@ -1,7 +1,7 @@
-"""Timeline partagée (secondes) — publicité Audi RS3 Sportback 2025, 9:16, 27 s."""
+"""Timeline partagée (secondes) — publicité Audi RS3 Sportback 2025, 9:16, 30 s."""
 
 FPS = 30
-DURATION = 27.0
+DURATION = 30.0
 W, H = 2160, 3840  # 4K vertical (9:16)
 
 # Scènes : (id, début, fin, fichier de rush attendu)
@@ -28,11 +28,18 @@ TEXTS = [
     # SCÈNE 3
     dict(text="BIEN PLUS QU’UNE VOITURE.", style="hero_s", y=0.17, t_in=13.8, t_out=19.6),
     dict(text="UNE EXPÉRIENCE.", style="hero", y=0.205, t_in=15.6, t_out=19.6),
-    # SCÈNE 4 — carton final
-    dict(text="AUDI RS3 2025", style="title_xl", y=0.115, t_in=22.0, t_out=None, rule=True),
-    dict(text="DISPONIBLE À LA LOCATION", style="tag", y=0.165, t_in=23.0, t_out=None),
-    dict(text="RÉSERVEZ VOTRE EXPÉRIENCE", style="cta", y=0.855, t_in=24.0, t_out=None),
-    dict(text="DÈS MAINTENANT.", style="cta", y=0.880, t_in=24.25, t_out=None),
+    # SCÈNE 4a — cartons noirs : caractéristiques (sobres, fondu simple)
+    dict(text="400 CH", style="spec", y=0.475, t_in=20.15, t_out=21.25, fin=0.45),
+    dict(text="5 CYLINDRES 2.5 TFSI", style="tag", y=0.535, t_in=20.35, t_out=21.25, fin=0.45),
+    dict(text="3,8 S", style="spec", y=0.475, t_in=21.55, t_out=22.65, fin=0.45),
+    dict(text="DE 0 À 100 KM/H", style="tag", y=0.535, t_in=21.75, t_out=22.65, fin=0.45),
+    dict(text="QUATTRO", style="spec", y=0.475, t_in=22.95, t_out=23.95, fin=0.45),
+    dict(text="TRANSMISSION INTÉGRALE", style="tag", y=0.535, t_in=23.15, t_out=23.95, fin=0.45),
+    # SCÈNE 4b — la voiture réapparaît, carton final
+    dict(text="AUDI RS3 2025", style="title_xl", y=0.115, t_in=25.2, t_out=None, rule=True),
+    dict(text="DISPONIBLE À LA LOCATION", style="tag", y=0.165, t_in=26.1, t_out=None),
+    dict(text="RÉSERVEZ VOTRE EXPÉRIENCE", style="cta", y=0.855, t_in=27.0, t_out=None),
+    dict(text="DÈS MAINTENANT.", style="cta", y=0.880, t_in=27.25, t_out=None),
 ]
 
-FADE_TO_BLACK = (26.3, DURATION)
+FADE_TO_BLACK = (29.2, DURATION)

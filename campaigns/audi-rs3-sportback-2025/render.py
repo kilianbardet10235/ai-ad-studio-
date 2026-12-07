@@ -32,6 +32,7 @@ STYLES = {
     "title":    ("InterDisplay-SemiBold.otf", 0.044, 0.24, 1.0),
     "title_xl": ("InterDisplay-Bold.otf",     0.080, 0.10, 1.0),
     "tag":      ("InterDisplay-Regular.otf",  0.030, 0.48, 0.95),
+    "spec":     ("InterDisplay-Light.otf",    0.120, 0.04, 1.0),
     "cta":      ("InterDisplay-Medium.otf",   0.034, 0.20, 1.0),
 }
 ACCENT = (205, 18, 38)  # filet rouge « sport »
@@ -79,8 +80,8 @@ class Sprite:
     def draw(self, frame, t):
         s = self.spec
         if t < s["t_in"] or (s["t_out"] is not None and t > s["t_out"] + 0.5): return
-        a = ease_out((t - s["t_in"]) / 0.8)
-        dy = (1 - a) * self.size * 0.45
+        a = ease_out((t - s["t_in"]) / s.get("fin", 0.8))
+        dy = (1 - a) * self.size * (0.15 if s["style"] == "spec" else 0.45)
         if s["t_out"] is not None and t > s["t_out"]:
             k = ease_in_out((t - s["t_out"]) / 0.45); a *= (1 - k); dy -= k * self.size * 0.25
         a *= self.max_a
